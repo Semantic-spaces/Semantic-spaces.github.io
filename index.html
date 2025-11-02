@@ -1,0 +1,323 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>RTS Notes</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root {
+      --bg1:#0b0c10;
+      --bg2:#141820;
+      --card:#1a1e28;
+      --accent:#7dd3fc;
+      --muted:#a0a5aa;
+      --before:#22c55e;
+      --early:#facc15;
+      --mid:#fb923c;
+      --late:#f87171;
+      color-scheme: dark;
+    }
+    * {box-sizing:border-box;}
+    body {
+      margin:0;
+      font-family:Inter,Segoe UI,Roboto,system-ui,sans-serif;
+      background:radial-gradient(circle at top,#0d1117,#090b0f);
+      color:#e8edf2;
+      line-height:1.6;
+      display:flex;
+      justify-content:center;
+      padding:16px 20px;
+      font-size:1.15rem;
+    }
+    main {
+      max-width:640px;
+      width:100%;
+      background:linear-gradient(180deg,var(--bg2),var(--bg1));
+      border:1px solid rgba(255,255,255,0.06);
+      border-radius:16px;
+      padding:12px 40px 40px;
+      box-shadow:0 0 60px rgba(0,0,0,0.5);
+      position:relative;
+      transform:translateX(-450px);
+    }
+    h2 {
+      font-size:1.6rem;
+      margin-top:0px;
+      margin-bottom:10px;
+      border-bottom:2px solid rgba(255,255,255,0.05);
+      padding-bottom:4px;
+      text-shadow:0 0 5px rgba(255,255,255,0.15);
+    }
+    h2:not(:first-of-type) {
+      margin-top:30px;
+    }
+    h2[data-phase="before"] { color:var(--before); }
+    h2[data-phase="early"] { color:var(--early); }
+    h2[data-phase="mid"] { color:var(--mid); }
+    h2[data-phase="late"] { color:var(--late); }
+    ul {
+      list-style-type:none;
+      padding-left:0;
+      margin:0;
+    }
+    li {
+      margin:5px 0;
+      padding:5px 10px;
+      background:rgba(255,255,255,0.03);
+      border-radius:8px;
+      transition:background 0.2s ease;
+    }
+    li:hover {
+      background:rgba(255,255,255,0.08);
+    }
+    aside {
+      position:fixed;
+      right:calc(50% - 230px);
+      top:50%;
+      transform:translateY(-50%);
+      width:280px;
+      background:linear-gradient(180deg,#11141b,#0b0c10);
+      border:1px solid rgba(255,255,255,0.06);
+      border-radius:14px;
+      padding:26px 22px;
+      box-shadow:0 0 20px rgba(0,0,0,0.4);
+      backdrop-filter:blur(10px);
+    }
+    aside h2 {
+      color:var(--accent);
+      margin-top:0;
+      font-size:1.4rem;
+      text-align:center;
+      border:none;
+    }
+    aside ul {
+      list-style-type:none;
+      padding-left:0;
+      font-size:1.2rem;
+      line-height:1.4;
+    }
+    aside li {
+      margin:18px 0;
+      padding:10px 10px;
+      border-left:3px solid var(--accent);
+      background:rgba(255,255,255,0.03);
+      border-radius:6px;
+    }
+    .counters {
+      position:fixed;
+      right:calc(50% - 750px);
+      top:50%;
+      transform:translateY(-50%);
+      width:440px;
+      background:linear-gradient(180deg,#11141b,#0b0c10);
+      border:1px solid rgba(255,255,255,0.06);
+      border-radius:14px;
+      padding:35px 24px 40px;
+      box-shadow:0 0 20px rgba(0,0,0,0.4);
+      backdrop-filter:blur(10px);
+    }
+    .counters h2 {
+      color:var(--accent);
+      margin-top:0;
+      font-size:1.4rem;
+      text-align:center;
+      border:none;
+      margin-bottom:32px;
+    }
+    .decision-table {
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0 28px;
+    }
+    .decision-table thead th {
+      color:var(--accent);
+      font-size:1.15rem;
+      text-align:left;
+      padding:12px 14px;
+      border-bottom:2px solid rgba(125,211,252,0.4);
+      font-weight:600;
+    }
+    .decision-table tbody tr {
+      background:rgba(255,255,255,0.04);
+      transition:all 0.2s ease;
+      border-radius:8px;
+    }
+    .decision-table tbody tr:hover {
+      background:rgba(255,255,255,0.1);
+      transform:translateX(4px);
+    }
+    .decision-table tbody tr:nth-child(1) td:first-child {
+      border-left-color:#22c55e;
+    }
+    .decision-table tbody tr:nth-child(2) td:first-child {
+      border-left-color:#facc15;
+    }
+    .decision-table tbody tr:nth-child(3) td:first-child {
+      border-left-color:#fb923c;
+    }
+    .decision-table tbody tr:nth-child(4) td:first-child {
+      border-left-color:#a78bfa;
+    }
+    .decision-table tbody tr:nth-child(5) td:first-child {
+      border-left-color:#f87171;
+    }
+    .decision-table td {
+      padding:20px 14px;
+      border-left:4px solid var(--accent);
+      font-size:1.05rem;
+      vertical-align:middle;
+    }
+    .decision-table td:first-child {
+      border-top-left-radius:8px;
+      border-bottom-left-radius:8px;
+      width:48%;
+      font-weight:500;
+    }
+    .decision-table td:last-child {
+      border-top-right-radius:8px;
+      border-bottom-right-radius:8px;
+      border-left:none;
+      padding-left:14px;
+      width:52%;
+    }
+    .map-nav {
+      margin-top:40px;
+      padding-top:20px;
+      border-top:2px solid rgba(255,255,255,0.1);
+      text-align:center;
+    }
+    .map-nav h3 {
+      color:var(--accent);
+      font-size:1.3rem;
+      margin-bottom:15px;
+    }
+    .map-links {
+      display:flex;
+      gap:15px;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+    .map-links a {
+      display:inline-block;
+      padding:10px 24px;
+      background:linear-gradient(135deg,rgba(125,211,252,0.1),rgba(125,211,252,0.05));
+      border:1px solid rgba(125,211,252,0.3);
+      border-radius:8px;
+      color:var(--accent);
+      text-decoration:none;
+      font-size:1.1rem;
+      transition:all 0.3s ease;
+    }
+    .map-links a:hover {
+      background:linear-gradient(135deg,rgba(125,211,252,0.2),rgba(125,211,252,0.1));
+      border-color:var(--accent);
+      transform:translateY(-2px);
+      box-shadow:0 4px 12px rgba(125,211,252,0.2);
+    }
+    footer {
+      margin-top:30px;
+      text-align:center;
+      font-size:1rem;
+      color:var(--muted);
+    }
+    @media (max-width:1600px) {
+      aside, .counters { display:none; }
+      main { transform:none; padding:36px 30px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h2 data-phase="before">Before Game</h2>
+    <ul>
+      <li>Check for E / M Reclaim</li>
+      <li>Check for Centralised Mex spots</li>
+      <li>High wind = Early Con turret</li>
+      <li>Very open = Early T1 Push</li>
+    </ul>
+
+    <h2 data-phase="early">Early Game</h2>
+    <ul>
+      <li>Make some porc</li>
+      <li>Don't forget jammers</li>
+      <li>Make forward con turrets</li>
+      <li>E storage</li>
+    </ul>
+
+    <h2 data-phase="mid">Mid Game</h2>
+    <ul>
+      <li>Upgrade T2 Mex FAST</li>
+      <li>Antinuke</li>
+      <li>Utilise Rez bots</li>
+    </ul>
+
+    <h2 data-phase="late">Late Game</h2>
+    <ul>
+      <li>Ensure Efficient Spam</li>
+      <li>T2 Porc</li>
+      <li>Rez Bots</li>
+      <li>Self D Winds</li>
+      <li>Go Air for map presence</li>
+    </ul>
+
+    <div class="map-nav">
+      <h3>Map Specific Advice</h3>
+      <div class="map-links">
+        <a href="glitters.html">Glitters</a>
+        <a href="rosetta.html">Rosetta</a>
+        <a href="koom.html">Koom</a>
+        <a href="forge.html">Forge</a>
+      </div>
+    </div>
+
+  </main>
+
+  <aside>
+    <h2>Constantly Check</h2>
+    <ul>
+      <li>Economy Balance</li>
+      <li>Self D Units</li>
+      <li>Don't get commbombed</li>
+      <li>Cloak to Dodge</li>
+      <li>F - Move</li>
+      <li>Shift + Alt = Split</li>
+      <li>Spam is op</li>
+    </ul>
+  </aside>
+
+  <div class="counters">
+    <h2>Decision Making</h2>
+    <table class="decision-table">
+      <thead>
+        <tr>
+          <th>Situation</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>They Porc?</td>
+          <td>You Eco</td>
+        </tr>
+        <tr>
+          <td>They Eco?</td>
+          <td>You Aggress</td>
+        </tr>
+        <tr>
+          <td>They Aggress?</td>
+          <td>You Porc</td>
+        </tr>
+        <tr>
+          <td>You have early T2</td>
+          <td>Make arty before Con</td>
+        </tr>
+        <tr>
+          <td>Fatboy?</td>
+          <td>Ticks + Sharpshooter</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>
